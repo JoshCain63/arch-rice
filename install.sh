@@ -8,7 +8,7 @@ BACKUP="$HOME/.rice-backup/$STAMP"
 # For testing: write system files under this directory, without sudo.
 SYSROOT="${SYSROOT:-}"
 
-DRY=0 PACKAGES=1 HOMECFG=1 SYSTEM=1 HIBERNATE=0
+DRY=0 PACKAGES=1 CACHYOS=1 HOMECFG=1 SYSTEM=1 HIBERNATE=0
 WARNINGS=()
 
 usage() {
@@ -16,7 +16,8 @@ usage() {
 Usage: ./install.sh [options]
 
   --dry-run       Show what would happen, change nothing
-  --no-packages   Skip pacman
+  --no-packages   Skip pacman, including the CachyOS repos and kernel
+  --no-cachyos    Keep your current repos and kernel
   --no-home       Skip the configs in your home directory
   --no-system     Skip /etc and services
   --hibernate     Also set lid close to suspend, then hibernate (needs swap)
@@ -43,6 +44,7 @@ while (($#)); do
   case $1 in
     --dry-run) DRY=1 ;;
     --no-packages) PACKAGES=0 ;;
+    --no-cachyos) CACHYOS=0 ;;
     --no-home) HOMECFG=0 ;;
     --no-system) SYSTEM=0 ;;
     --hibernate) HIBERNATE=1 ;;
@@ -59,14 +61,68 @@ has_battery() { compgen -G '/sys/class/power_supply/BAT*' >/dev/null; }
 is_intel() { grep -q GenuineIntel /proc/cpuinfo; }
 installed() { pacman -Qq "$1" >/dev/null 2>&1; }
 
+has_cachyos_repo() { grep -q '^\[cachyos\]' "$SYSROOT/etc/pacman.conf"; }
+
+add_cachyos_repo() {
+  local tmp url=https://mirror.cachyos.org/cachyos-repo.tar.xz
+  say "Adding the CachyOS repos"
+  if has_cachyos_repo; then
+    echo "Already enabled."
+    return 0
+  fi
+  if ! /lib/ld-linux-x86-64.so.2 --help | grep -q 'x86-64-v3 (supported'; then
+    warn "this CPU lacks x86-64-v3, so the CachyOS repos and kernel were skipped"
+    return 0
+  fi
+  if ((DRY)); then
+    echo "would run the official CachyOS repo script from $url"
+    return 0
+  fi
+  # The official script picks the repos for this CPU, trusts the CachyOS key,
+  # installs their pacman and saves the old config as /etc/pacman.conf.bak.
+  tmp="$(mktemp -d)"
+  curl -fsSL --proto '=https' "$url" -o "$tmp/repo.tar.xz" ||
+    die "could not download $url (use --no-cachyos to go without it)"
+  tar -xf "$tmp/repo.tar.xz" -C "$tmp"
+  (cd "$tmp/cachyos-repo" && root ./cachyos-repo.sh --install) ||
+    warn "the CachyOS repo script reported a problem"
+  rm -rf "$tmp"
+  has_cachyos_repo || die "the CachyOS repos were not added (use --no-cachyos to go without them)"
+}
+
+install_kernel() {
+  say "Installing the CachyOS kernel"
+  if installed linux-cachyos && installed linux-cachyos-headers; then
+    echo "Already installed."
+    return 0
+  fi
+  if ! has_cachyos_repo && ((!DRY)); then return 0; fi
+  root pacman -S --needed linux-cachyos linux-cachyos-headers
+
+  # The old kernel stays installed as a fallback.
+  if installed kernel-install-for-dracut; then
+    : # EndeavourOS: a pacman hook adds the boot entry
+  elif installed grub; then
+    root grub-mkconfig -o /boot/grub/grub.cfg ||
+      warn "could not update GRUB; do that before rebooting"
+  else
+    warn "add a boot entry for vmlinuz-linux-cachyos; your bootloader was not updated"
+  fi
+  warn "choose the CachyOS kernel in the boot menu, then check with 'uname -r'"
+}
+
 install_packages() {
   local lists=("$REPO/packages/desktop.txt") wanted=() available=() pkg
   if has_battery; then lists+=("$REPO/packages/laptop.txt"); fi
   mapfile -t wanted < <(sed -E 's/#.*//; s/[[:space:]]+//g; /^$/d' "${lists[@]}")
 
+  if ((CACHYOS)); then add_cachyos_repo; fi
+
   say "Updating the system"
   # A full upgrade first: installing against stale databases can break Arch.
   root pacman -Syu
+
+  if ((CACHYOS)); then install_kernel; fi
 
   say "Installing packages"
   for pkg in "${wanted[@]}"; do
@@ -74,6 +130,8 @@ install_packages() {
     if installed "$pkg"; then continue; fi
     if pacman -Sp "$pkg" >/dev/null 2>&1; then
       available+=("$pkg")
+    elif ((DRY && CACHYOS)) && ! has_cachyos_repo; then
+      echo "$pkg: not in your current repos, will check again once CachyOS is added"
     else
       warn "$pkg is not in your enabled repos, skipped"
     fi
