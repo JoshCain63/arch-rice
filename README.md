@@ -1,5 +1,9 @@
 # arch-rice
 
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/bf99d96a-fcd6-4367-b177-3aafbe4498ae" />
+
+Simple, clean and designed around a laptop's keyboard first layout.
+
 My niri + noctalia desktop for Arch-based systems, on the CachyOS repos and kernel.
 
 ```
