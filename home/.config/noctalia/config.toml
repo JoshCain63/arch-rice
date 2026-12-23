@@ -1,0 +1,206 @@
+# Noctalia v5 config — ported from v4 settings.json (settingsVersion 59)
+# Location: ~/.config/noctalia/config.toml
+# Check with: noctalia config validate
+
+# ─── Theme ────────────────────────────────────────────────────────────
+# v4: darkMode, useWallpaperColors, generationMethod = "monochrome"
+[theme]
+mode = "dark"
+source = "wallpaper"
+wallpaper_scheme = "m3-monochrome"
+# To use Ayu instead of wallpaper colours (your v4 predefinedScheme):
+# source = "builtin"
+# builtin = "Ayu"
+
+# ─── Shell ────────────────────────────────────────────────────────────
+[shell]
+font_family = "JetBrainsMono Nerd Font"
+avatar_path = "~/Pictures/avatar.jpg"
+time_format = "{:%-I:%M %p}"   # v4 use12hourFormat = true
+telemetry_enabled = false
+clipboard_enabled = false      # v4 enableClipboardHistory = false
+polkit_agent = true            # no other polkit agent runs under niri
+
+[shell.animation]
+enabled = true
+speed = 1.0
+
+[shell.shadow]
+direction = "down_right"       # v4 shadowDirection = "bottom_right"
+
+# v4 session menu: lock, suspend, hibernate, reboot, logout, shutdown,
+# reboot-to-UEFI, each with a 10 s countdown and keys 1–7
+[[shell.session.actions]]
+action = "lock"
+shortcut = "1"
+countdown_seconds = 10
+
+[[shell.session.actions]]
+action = "suspend"
+shortcut = "2"
+countdown_seconds = 10
+
+[[shell.session.actions]]
+action = "command"
+label = "Hibernate"
+glyph = "bedtime"
+command = "systemctl hibernate"
+shortcut = "3"
+countdown_seconds = 10
+
+[[shell.session.actions]]
+action = "reboot"
+shortcut = "4"
+countdown_seconds = 10
+
+[[shell.session.actions]]
+action = "logout"
+shortcut = "5"
+countdown_seconds = 10
+
+[[shell.session.actions]]
+action = "shutdown"
+shortcut = "6"
+countdown_seconds = 10
+
+[[shell.session.actions]]
+action = "reboot_uefi"
+shortcut = "7"
+countdown_seconds = 10
+
+# ─── Bar ──────────────────────────────────────────────────────────────
+# v4 barType = "simple": edge-to-edge bar on top
+[bar.main]
+position = "top"
+background_opacity = 0.93
+margin_edge = 0
+margin_ends = 0
+radius = 0
+widget_spacing = 6
+capsule = true                 # v4 showCapsule = true
+
+start = ["clock", "cpu", "temp", "ram"]
+center = ["workspaces"]
+end = ["tray", "notifications", "battery", "volume", "brightness", "control-center"]
+
+# ─── Widgets ──────────────────────────────────────────────────────────
+# v4 Clock: "h:mm AP ddd MMM d"
+[widget.clock]
+format = "{:%-I:%M %p %a %b %-d}"
+
+# v4 SystemMonitor showed CPU usage, CPU temp and memory
+[widget.cpu]
+type = "sysmon"
+stat = "cpu_usage"
+visualization = "none"
+show_value = true
+
+[widget.temp]
+type = "sysmon"
+stat = "cpu_temp"
+visualization = "none"
+show_value = true
+
+[widget.ram]
+type = "sysmon"
+stat = "ram_used"
+visualization = "none"
+show_value = true
+
+# v4 Workspace: labelMode = "index"
+[widget.workspaces]
+show_labels = true
+label_source = "id"
+labels_only_when_occupied = true   # v4 showLabelsOnlyWhenOccupied
+focused_color = "primary"
+occupied_color = "secondary"
+empty_color = "secondary"
+
+[widget.tray]
+drawer = true                  # v4 drawerEnabled = true
+
+[widget.battery]
+device = "auto"
+
+# v4 had displayMode = "onhover"; v5 has no hover mode, so labels are off
+[widget.volume]
+device = "output"
+show_label = false
+
+[widget.brightness]
+show_label = false
+
+# ─── Location & weather ───────────────────────────────────────────────
+[location]
+auto_locate = false
+address = "Victoria, BC"
+
+[weather]
+enabled = true
+unit = "metric"                # v4 useFahrenheit = false
+effects = true
+
+# ─── Night light ──────────────────────────────────────────────────────
+# Follows the [location] sunrise/sunset schedule (v4 autoSchedule = true)
+[nightlight]
+enabled = true
+temperature_day = 6500
+temperature_night = 4683
+
+# ─── Idle ─────────────────────────────────────────────────────────────
+# v4: lock 300 s, screen off 300 s, suspend 600 s, 5 s fade
+[idle]
+behavior_order = ["lock", "screen-off", "suspend"]
+pre_action_fade_seconds = 5.0
+
+[idle.behavior.lock]
+enabled = true
+timeout = 300
+action = "lock"
+
+[idle.behavior.screen-off]
+enabled = true
+timeout = 300
+action = "screen_off"
+
+[idle.behavior.suspend]
+enabled = true
+timeout = 600
+action = "lock_and_suspend"
+
+# ─── Lock screen ──────────────────────────────────────────────────────
+[lockscreen]
+lock_before_suspend = true     # v4 lockOnSuspend
+fingerprint = true             # v4 allowPasswordWithFprintd
+blur_intensity = 0.0           # v4 lockScreenBlur = 0
+tint_intensity = 0.0           # v4 lockScreenTint = 0
+wallpaper = "@HOME@/Pictures/LockScreenWallpaperGrainless.jpg"
+
+# ─── Notifications & OSD ──────────────────────────────────────────────
+[notification]
+position = "top_right"
+layer = "overlay"              # v4 overlayLayer = true
+keep_dismissed_in_history = false   # v4 clearDismissed = true
+
+[osd]
+position = "top_right"
+hide_delay_ms = 2000           # v4 autoHideMs
+
+# ─── Audio ────────────────────────────────────────────────────────────
+[audio]
+enable_overdrive = false
+enable_volume_sounds = false        # v4 volumeFeedback = false
+enable_notification_sounds = false  # v4 notification sounds disabled
+
+# ─── Wallpaper ────────────────────────────────────────────────────────
+[wallpaper]
+enabled = true
+directory = "@HOME@/Pictures"
+fill_mode = "crop"
+fill_color = "#000000"
+transition = ["fade", "disc", "stripes", "wipe", "honeycomb"]
+transition_duration = 1500
+edge_smoothness = 0.05
+
+[wallpaper.default]
+path = "@HOME@/Pictures/DarkWindows11WallpaperGrainless.jpg"

@@ -1,0 +1,10 @@
+[Unit]
+Description=Stop fprintd before sleep so it does not keep a stale USB device
+Before=sleep.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl stop fprintd.service
+
+[Install]
+WantedBy=sleep.target

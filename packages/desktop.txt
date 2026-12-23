@@ -1,0 +1,49 @@
+# Compositor, shell, login
+niri
+noctalia
+noctalia-greeter
+greetd
+xwayland-satellite
+xdg-desktop-portal-gtk
+xdg-desktop-portal-gnome
+polkit
+
+# Apps bound to keys
+alacritty
+rofi
+yazi
+nemo
+librewolf
+
+# Shell and editor (git, gcc, ripgrep, fd, tree-sitter-cli are for LazyVim)
+bash-completion
+fastfetch
+neovim
+git
+gcc
+ripgrep
+fd
+tree-sitter-cli
+wl-clipboard
+xdg-utils
+dconf
+
+# Audio and brightness keys
+pipewire
+pipewire-alsa
+pipewire-pulse
+wireplumber
+brightnessctl
+
+# Fonts and theme
+ttf-jetbrains-mono-nerd
+ttf-hack
+noto-fonts
+noto-fonts-cjk
+noto-fonts-emoji
+breeze
+breeze-gtk
+breeze-icons
+breeze-cursors
+ocean-sound-theme
+xsettingsd

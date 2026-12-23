@@ -1,0 +1,19 @@
+[font]
+normal = { family = "JetBrainsMono Nerd Font" }
+size = 9
+builtin_box_drawing = true
+
+[window]
+opacity = 0.96
+padding = { x = 10, y = 10 }
+
+[scrolling]
+history = 100000
+
+[selection]
+save_to_clipboard = true
+
+[[keyboard.bindings]]
+key = "Return"
+mods = "Shift"
+chars = "\u001B\r"

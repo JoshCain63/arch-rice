@@ -1,0 +1,10 @@
+# Installed only when a battery is detected
+tlp
+tlp-rdw
+upower
+fprintd
+thermald
+# throttled is Intel only; install.sh skips it on other CPUs
+throttled
+# auto-cpufreq is in the CachyOS repo or the AUR, not stock Arch
+auto-cpufreq
